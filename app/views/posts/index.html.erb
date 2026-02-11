@@ -1,0 +1,74 @@
+<div class="feed-container">
+  <div class="feed-header">
+    <h1>Feed</h1>
+    <%= link_to "+ Create New Post", new_post_path, class: "btn btn-primary new-post-link" %>
+  </div>
+
+  <div id="posts-container">
+    <% if @posts.any? %>
+      <% @posts.each do |post| %>
+        <div class="post-card" data-post-id="<%= post.id %>">
+          <div class="post-header">
+            <div class="user-info">
+              <% if post.user.avatar.attached? %>
+                <%= image_tag post.user.avatar, class: "user-avatar", alt: post.user.username %>
+              <% else %>
+                <div class="user-avatar-placeholder"><%= post.user.username[0].upcase %></div>
+              <% end %>
+              <div>
+                <h3 class="username"><%= link_to post.user.username, user_path(post.user) %></h3>
+                <span class="post-time"><%= time_ago_in_words(post.created_at) %> ago</span>
+              </div>
+            </div>
+            <% if post.user == current_user %>
+              <%= button_to "Delete", post_path(post), method: :delete, data: { confirm: "Are you sure?" }, class: "btn-delete" %>
+            <% end %>
+          </div>
+
+          <div class="post-content">
+            <% if post.postable_type == 'TextPost' %>
+              <p class="text-content"><%= post.postable.body %></p>
+            <% elsif post.postable_type == 'ImagePost' && post.postable.image.attached? %>
+              <%= image_tag post.postable.image, class: "post-image", alt: "Post image" %>
+              <% if post.postable.caption.present? %>
+                <p class="image-caption"><%= post.postable.caption %></p>
+              <% end %>
+            <% end %>
+          </div>
+
+          <div class="post-stats">
+            <span class="likes-count"><span class="like-count"><%= post.likes.count %></span> <%= "like".pluralize(post.likes.count) %></span>
+            <span class="comments-count"><span class="comment-count"><%= post.comments.count %></span> <%= "comment".pluralize(post.comments.count) %></span>
+          </div>
+
+          <div class="post-actions">
+            <%= button_to like_post_path(post), method: post.liked_by?(current_user) ? :delete : :post, class: "like-button #{'liked' if post.liked_by?(current_user)}", data: { post_id: post.id } do %>
+              <span class="icon">❤</span> <%= post.liked_by?(current_user) ? 'Unlike' : 'Like' %>
+            <% end %>
+            <button class="comment-toggle-button" data-post-id="<%= post.id %>">
+              <span class="icon">💬</span> Comment
+            </button>
+            <%= link_to post_path(post), class: "view-button" do %>
+              <span class="icon">👁</span> View
+            <% end %>
+          </div>
+
+          <div class="comments-section" id="comments-<%= post.id %>" style="display: none;">
+            <div class="comments-list">
+              <%= render partial: 'posts/comments', locals: { post: post } %>
+            </div>
+            <%= form_with url: comments_path, method: :post, class: "new-comment-form", data: { post_id: post.id } do |f| %>
+              <%= f.hidden_field :post_id, value: post.id %>
+              <%= f.text_field :body, placeholder: "Add a comment...", required: true, class: "comment-input" %>
+              <%= f.submit "Post", class: "btn btn-small" %>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    <% else %>
+      <div class="no-posts">
+        <p>No posts yet. Start by creating your first post or following some users!</p>
+      </div>
+    <% end %>
+  </div>
+</div>

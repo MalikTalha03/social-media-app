@@ -24,6 +24,42 @@
   </head>
 
   <body>
-    <%= yield %>
+    <% if user_signed_in? %>
+      <nav class="navbar">
+        <div class="navbar-container">
+          <div class="navbar-brand">
+            <%= link_to "Social Media App", root_path, class: "navbar-logo" %>
+          </div>
+          <div class="navbar-menu">
+            <%= link_to root_path, class: "navbar-item #{'active' if current_page?(root_path)}" do %>
+              <span class="nav-icon">🏠</span> Feed
+            <% end %>
+            <%= link_to users_path, class: "navbar-item #{'active' if current_page?(users_path)}" do %>
+              <span class="nav-icon">👥</span> People
+            <% end %>
+            <%= link_to user_path(current_user), class: "navbar-item #{'active' if current_page?(user_path(current_user))}" do %>
+              <% if current_user.avatar.attached? %>
+                <%= image_tag current_user.avatar, class: "navbar-avatar", alt: current_user.username %>
+              <% else %>
+                <span class="navbar-avatar-placeholder"><%= current_user.username[0].upcase %></span>
+              <% end %>
+              Profile
+            <% end %>
+            <%= button_to "Sign Out", destroy_user_session_path, method: :delete, class: "navbar-item navbar-signout" %>
+          </div>
+        </div>
+      </nav>
+    <% end %>
+
+    <% if notice %>
+      <div class="flash-notice"><%= notice %></div>
+    <% end %>
+    <% if alert %>
+      <div class="flash-alert"><%= alert %></div>
+    <% end %>
+
+    <main class="main-content">
+      <%= yield %>
+    </main>
   </body>
 </html>

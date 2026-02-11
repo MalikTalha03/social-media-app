@@ -1,0 +1,125 @@
+<div class="create-post-container">
+  <%= link_to "← Back to Feed", root_path, class: "back-link" %>
+  
+  <h1>Create a New Post</h1>
+
+  <%= form_with url: posts_path, method: :post, class: "post-form", multipart: true do |form| %>
+    <div class="form-group">
+      <label>Post Type</label>
+      <div class="post-type-selector">
+        <label class="radio-label">
+          <%= radio_button_tag :postable_type, 'TextPost', true, class: "post-type-radio" %>
+          <span>📝 Text Post</span>
+        </label>
+        <label class="radio-label">
+          <%= radio_button_tag :postable_type, 'ImagePost', false, class: "post-type-radio" %>
+          <span>📷 Image Post</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="form-group" id="text-post-fields">
+      <%= label_tag :body, "What's on your mind?" %>
+      <%= text_area_tag :body, nil, placeholder: "Share your thoughts...", class: "form-control", rows: 6 %>
+    </div>
+
+    <div class="form-group" id="image-post-fields" style="display: none;">
+      <%= label_tag :image, "Upload an Image" %>
+      <%= file_field_tag :image, accept: "image/png,image/jpeg,image/jpg,image/webp", class: "form-control", required: false %>
+      <small class="form-text text-muted">Supported formats: JPEG, JPG, PNG, WEBP (Max 10MB)</small>
+      <div id="image-preview" style="margin-top: 15px;"></div>
+      <%= label_tag :caption, "Caption (Optional)", style: "margin-top: 15px;" %>
+      <%= text_area_tag :caption, nil, placeholder: "Add a caption to your image...", class: "form-control", rows: 3 %>
+    </div>
+
+    <div class="form-actions">
+      <%= submit_tag "Create Post", class: "btn btn-primary" %>
+      <%= link_to "Cancel", root_path, class: "btn btn-secondary" %>
+    </div>
+  <% end %>
+</div>
+
+<script>
+  function initializePostForm() {
+    const textRadio = document.querySelector('input[value="TextPost"]');
+    const imageRadio = document.querySelector('input[value="ImagePost"]');
+    const textFields = document.getElementById('text-post-fields');
+    const imageFields = document.getElementById('image-post-fields');
+    const imageInput = document.querySelector('input[type="file"]');
+    const imagePreview = document.getElementById('image-preview');
+
+    if (!textRadio || !imageRadio || !textFields || !imageFields) {
+      return; // Exit if elements not found
+    }
+
+    function toggleFields() {
+      if (textRadio.checked) {
+        textFields.style.display = 'block';
+        imageFields.style.display = 'none';
+        // Clear image input when switching to text
+        if (imageInput) {
+          imageInput.value = '';
+          imagePreview.innerHTML = '';
+        }
+      } else if (imageRadio.checked) {
+        textFields.style.display = 'none';
+        imageFields.style.display = 'block';
+      }
+    }
+
+    // Initial state
+    toggleFields();
+
+    // Add event listeners
+    textRadio.addEventListener('change', toggleFields);
+    imageRadio.addEventListener('change', toggleFields);
+
+    // Image preview
+    if (imageInput) {
+      imageInput.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+          // Check file size (10MB max)
+          if (file.size > 10 * 1024 * 1024) {
+            alert('File size must be less than 10MB');
+            imageInput.value = '';
+            imagePreview.innerHTML = '';
+            return;
+          }
+
+          // Check file type
+          if (!file.type.match('image.*')) {
+            alert('Please select an image file');
+            imageInput.value = '';
+            imagePreview.innerHTML = '';
+            return;
+          }
+
+          const reader = new FileReader();
+          reader.onload = function(e) {
+            imagePreview.innerHTML = `
+              <div style="position: relative; display: inline-block;">
+                <img src="${e.target.result}" style="max-width: 100%; max-height: 400px; border-radius: 8px;" alt="Preview">
+                <p style="margin-top: 10px; font-size: 14px; color: #65676b;">
+                  <strong>Selected:</strong> ${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)
+                </p>
+              </div>
+            `;
+          };
+          reader.readAsDataURL(file);
+        } else {
+          imagePreview.innerHTML = '';
+        }
+      });
+    }
+  }
+
+  // Run on initial page load
+  document.addEventListener('DOMContentLoaded', initializePostForm);
+  
+  // Run on Turbo navigation (for Rails with Turbo)
+  document.addEventListener('turbo:load', initializePostForm);
+  
+  // Fallback for older Turbolinks (if present)
+  document.addEventListener('turbolinks:load', initializePostForm);
+</script>

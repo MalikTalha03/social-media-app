@@ -1,0 +1,114 @@
+<div class="user-profile-container">
+  <%= link_to "← Back", :back, class: "back-link" %>
+
+  <div class="profile-header">
+    <div class="profile-header-content">
+      <div class="profile-avatar-large">
+        <% if @user.avatar.attached? %>
+          <%= image_tag @user.avatar, class: "avatar-large", alt: @user.username %>
+        <% else %>
+          <div class="avatar-large-placeholder"><%= @user.username[0].upcase %></div>
+        <% end %>
+      </div>
+
+      <div class="profile-info">
+        <div class="profile-header-top">
+          <h1 class="profile-username"><%= @user.username %></h1>
+          <% if @user == current_user %>
+            <%= link_to "Edit Profile", edit_user_path(@user), class: "btn btn-secondary" %>
+          <% else %>
+            <% if @follow_request %>
+              <% if @follow_request.pending? %>
+                <%= button_to "Cancel Request", follow_request_path(@follow_request), method: :delete, class: "btn btn-secondary" %>
+              <% elsif @follow_request.accepted? %>
+                <%= button_to "Unfollow", follow_request_path(@follow_request), method: :delete, class: "btn btn-secondary" %>
+              <% end %>
+            <% elsif @received_follow_request&.pending? %>
+              <div class="follow-request-actions">
+                <%= button_to "Accept", follow_request_path(@received_follow_request), method: :patch, params: { follow_request: { status: :accepted } }, class: "btn btn-primary" %>
+                <%= button_to "Reject", follow_request_path(@received_follow_request), method: :patch, params: { follow_request: { status: :rejected } }, class: "btn btn-secondary" %>
+              </div>
+            <% else %>
+              <%= button_to "Follow", follow_requests_path, method: :post, params: { follow_request: { receiver_id: @user.id } }, class: "btn btn-primary" %>
+            <% end %>
+          <% end %>
+        </div>
+
+        <div class="profile-stats">
+          <div class="stat">
+            <strong><%= @posts.count %></strong>
+            <span><%= "post".pluralize(@posts.count) %></span>
+          </div>
+          <div class="stat">
+            <strong><%= @followers_count %></strong>
+            <span><%= "follower".pluralize(@followers_count) %></span>
+          </div>
+          <div class="stat">
+            <strong><%= @following_count %></strong>
+            <span>following</span>
+          </div>
+        </div>
+
+        <% if @user.bio.present? %>
+          <div class="profile-bio">
+            <%= @user.bio %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <div class="profile-posts">
+    <h2>Posts</h2>
+    <% if @posts.any? %>
+      <div id="posts-container">
+        <% @posts.each do |post| %>
+          <div class="post-card" data-post-id="<%= post.id %>">
+            <div class="post-header">
+              <div class="user-info">
+                <% if post.user.avatar.attached? %>
+                  <%= image_tag post.user.avatar, class: "user-avatar", alt: post.user.username %>
+                <% else %>
+                  <div class="user-avatar-placeholder"><%= post.user.username[0].upcase %></div>
+                <% end %>
+                <div>
+                  <h3 class="username"><%= link_to post.user.username, user_path(post.user) %></h3>
+                  <span class="post-time"><%= time_ago_in_words(post.created_at) %> ago</span>
+                </div>
+              </div>
+              <% if post.user == current_user %>
+                <%= button_to "Delete", post_path(post), method: :delete, data: { confirm: "Are you sure?" }, class: "btn-delete" %>
+              <% end %>
+            </div>
+
+            <div class="post-content">
+              <% if post.postable_type == 'TextPost' %>
+                <p class="text-content"><%= post.postable.body %></p>
+              <% elsif post.postable_type == 'ImagePost' && post.postable.image.attached? %>
+                <%= image_tag post.postable.image, class: "post-image", alt: "Post image" %>
+              <% end %>
+            </div>
+
+            <div class="post-stats">
+              <span class="likes-count"><span class="like-count"><%= post.likes.count %></span> <%= "like".pluralize(post.likes.count) %></span>
+              <span class="comments-count"><span class="comment-count"><%= post.comments.count %></span> <%= "comment".pluralize(post.comments.count) %></span>
+            </div>
+
+            <div class="post-actions">
+              <%= button_to like_post_path(post), method: post.liked_by?(current_user) ? :delete : :post, class: "like-button #{'liked' if post.liked_by?(current_user)}", data: { post_id: post.id } do %>
+                <span class="icon">❤</span> <%= post.liked_by?(current_user) ? 'Unlike' : 'Like' %>
+              <% end %>
+              <%= link_to post_path(post), class: "view-button" do %>
+                <span class="icon">👁</span> View
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="no-posts">
+        <p><%= @user == current_user ? "You haven't" : "#{@user.username} hasn't" %> posted anything yet.</p>
+      </div>
+    <% end %>
+  </div>
+</div>

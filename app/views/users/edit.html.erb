@@ -1,0 +1,80 @@
+<div class="edit-profile-container">
+  <%= link_to "← Back to Profile", user_path(current_user), class: "back-link" %>
+  
+  <h1>Edit Profile</h1>
+
+  <%= form_with model: @user, url: user_path(@user), method: :patch, class: "profile-form", multipart: true do |form| %>
+    <% if @user.errors.any? %>
+      <div class="error-messages">
+        <h3><%= pluralize(@user.errors.count, "error") %> prohibited this profile from being saved:</h3>
+        <ul>
+          <% @user.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div class="form-group">
+      <label>Current Profile Picture</label>
+      <div class="current-avatar">
+        <% if @user.avatar.attached? %>
+          <%= image_tag @user.avatar, class: "avatar-preview", alt: @user.username %>
+        <% else %>
+          <div class="avatar-preview-placeholder"><%= @user.username[0].upcase %></div>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <%= form.label :avatar, "Upload New Profile Picture" %>
+      <%= form.file_field :avatar, accept: "image/png,image/jpeg,image/jpg", class: "form-control" %>
+      <small class="form-text">Supported formats: JPEG, JPG, PNG</small>
+      <div id="avatar-preview" style="margin-top: 10px;"></div>
+    </div>
+
+    <div class="form-group">
+      <%= form.label :username, "Username" %>
+      <%= form.text_field :username, class: "form-control", required: true %>
+    </div>
+
+    <div class="form-group">
+      <%= form.label :bio, "Bio" %>
+      <%= form.text_area :bio, class: "form-control", rows: 4, placeholder: "Tell us about yourself..." %>
+    </div>
+
+    <div class="form-actions">
+      <%= form.submit "Save Changes", class: "btn btn-primary" %>
+      <%= link_to "Cancel", user_path(@user), class: "btn btn-secondary" %>
+    </div>
+  <% end %>
+
+  <div class="danger-zone">
+    <h3>Account Settings</h3>
+    <p>Want to change your email or password?</p>
+    <%= link_to "Edit Account", edit_user_registration_path, class: "btn btn-secondary" %>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const avatarInput = document.querySelector('input[type="file"][id$="avatar"]');
+    const avatarPreview = document.getElementById('avatar-preview');
+
+    if (avatarInput) {
+      avatarInput.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = function(e) {
+            avatarPreview.innerHTML = `
+              <p style="font-size: 13px; color: #65676b; margin-bottom: 8px;">New profile picture preview:</p>
+              <img src="${e.target.result}" style="width: 150px; height: 150px; border-radius: 50%; object-fit: cover; border: 3px solid #1877f2;" alt="Preview">
+            `;
+          };
+          reader.readAsDataURL(file);
+        }
+      });
+    }
+  });
+</script>

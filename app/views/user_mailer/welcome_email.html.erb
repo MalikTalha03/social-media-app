@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta content='text/html; charset=UTF-8' http-equiv='Content-Type' />
+    <style>
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        background-color: #f0f2f5;
+        padding: 20px;
+      }
+      .container {
+        max-width: 600px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 8px;
+        padding: 40px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      }
+      .header {
+        text-align: center;
+        margin-bottom: 30px;
+      }
+      h1 {
+        color: #1877f2;
+        margin-bottom: 10px;
+      }
+      .content {
+        color: #1c1e21;
+        line-height: 1.6;
+        margin-bottom: 30px;
+      }
+      .cta-button {
+        display: inline-block;
+        padding: 12px 30px;
+        background: #1877f2;
+        color: white;
+        text-decoration: none;
+        border-radius: 6px;
+        font-weight: 600;
+      }
+      .footer {
+        margin-top: 40px;
+        padding-top: 20px;
+        border-top: 1px solid #e4e6eb;
+        text-align: center;
+        color: #65676b;
+        font-size: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>Welcome to Social Media App!</h1>
+      </div>
+      
+      <div class="content">
+        <p>Hi <%= @user.username %>,</p>
+        
+        <p>Thanks for joining Social Media App! We're excited to have you as part of our community.</p>
+        
+        <p>Here's what you can do:</p>
+        <ul>
+          <li>Create and share posts with text or images</li>
+          <li>Follow other users to see their posts in your feed</li>
+          <li>Like and comment on posts</li>
+          <li>Customize your profile with a bio and profile picture</li>
+        </ul>
+        
+        <p>Get started by exploring the platform:</p>
+        
+        <p style="text-align: center; margin-top: 30px;">
+          <a href="<%= @url %>" class="cta-button">Visit Your Feed</a>
+        </p>
+      </div>
+      
+      <div class="footer">
+        <p>Happy connecting!</p>
+        <p>The Social Media App Team</p>
+      </div>
+    </div>
+  </body>
+</html>

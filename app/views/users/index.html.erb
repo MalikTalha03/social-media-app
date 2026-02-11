@@ -1,0 +1,60 @@
+<div class="users-container">
+  <div class="page-header">
+    <h1>Discover People</h1>
+  </div>
+
+  <div class="users-grid">
+    <% if @users.any? %>
+      <% @users.each do |user| %>
+        <div class="user-card">
+          <div class="user-card-avatar">
+            <%= link_to user_path(user) do %>
+              <% if user.avatar.attached? %>
+                <%= image_tag user.avatar, class: "avatar-medium", alt: user.username %>
+              <% else %>
+                <div class="avatar-medium-placeholder"><%= user.username[0].upcase %></div>
+              <% end %>
+            <% end %>
+          </div>
+
+          <div class="user-card-info">
+            <h3 class="user-card-username">
+              <%= link_to user.username, user_path(user) %>
+            </h3>
+            <% if user.bio.present? %>
+              <p class="user-card-bio"><%= truncate(user.bio, length: 80) %></p>
+            <% end %>
+            <div class="user-card-stats">
+              <span><%= user.posts.count %> posts</span>
+              <span><%= user.followers.count %> followers</span>
+            </div>
+          </div>
+
+          <div class="user-card-action">
+            <% follow_request = FollowRequest.find_by(requester_id: current_user.id, receiver_id: user.id) %>
+            <% received_request = FollowRequest.find_by(requester_id: user.id, receiver_id: current_user.id) %>
+            
+            <% if follow_request %>
+              <% if follow_request.pending? %>
+                <%= button_to "Pending", follow_request_path(follow_request), method: :delete, class: "btn btn-secondary btn-small", data: { confirm: "Cancel follow request?" } %>
+              <% elsif follow_request.accepted? %>
+                <%= button_to "Following", follow_request_path(follow_request), method: :delete, class: "btn btn-secondary btn-small", data: { confirm: "Unfollow #{user.username}?" } %>
+              <% end %>
+            <% elsif received_request&.pending? %>
+              <div class="follow-request-buttons">
+                <%= button_to "Accept", follow_request_path(received_request), method: :patch, params: { follow_request: { status: :accepted } }, class: "btn btn-primary btn-small" %>
+                <%= button_to "Reject", follow_request_path(received_request), method: :patch, params: { follow_request: { status: :rejected } }, class: "btn btn-secondary btn-small" %>
+              </div>
+            <% else %>
+              <%= button_to "Follow", follow_requests_path, method: :post, params: { follow_request: { receiver_id: user.id } }, class: "btn btn-primary btn-small" %>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    <% else %>
+      <div class="no-users">
+        <p>No other users to show.</p>
+      </div>
+    <% end %>
+  </div>
+</div>

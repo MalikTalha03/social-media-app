@@ -1,0 +1,17 @@
+<div class="comment" data-comment-id="<%= comment.id %>">
+  <div class="comment-header">
+    <% if comment.user.avatar.attached? %>
+      <%= image_tag comment.user.avatar, class: "comment-avatar", alt: comment.user.username %>
+    <% else %>
+      <div class="comment-avatar-placeholder"><%= comment.user.username[0].upcase %></div>
+    <% end %>
+    <div class="comment-info">
+      <strong class="comment-username"><%= link_to comment.user.username, user_path(comment.user) %></strong>
+      <span class="comment-time"><%= time_ago_in_words(comment.created_at) %> ago</span>
+    </div>
+    <% if comment.user == current_user %>
+      <%= button_to "×", comment_path(comment), method: :delete, class: "delete-comment-button", data: { confirm: "Delete this comment?" }, title: "Delete" %>
+    <% end %>
+  </div>
+  <p class="comment-body"><%= comment.body %></p>
+</div>
